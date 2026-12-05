@@ -18,7 +18,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1a26;color:var(--text);font-family:var(--body);
   -webkit-user-select:none;user-select:none;touch-action:none}
 canvas{display:block}
-#hud{position:fixed;inset:12px 12px auto 12px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;flex-wrap:wrap;opacity:0;transition:opacity .4s}
+#hud{position:fixed;top:12px;right:12px;left:12px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;flex-wrap:wrap;opacity:0;transition:opacity .4s}
 #hud.on{opacity:1}
 .pill{display:flex;align-items:center;gap:7px;background:var(--pill);border:1px solid var(--edge);border-radius:999px;
   padding:5px 13px 5px 7px;font-family:var(--display);font-size:22px;line-height:1;letter-spacing:.02em;
@@ -37,8 +37,8 @@ canvas{display:block}
   white-space:nowrap;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,-8px)}
 #toast small{display:block;font-family:var(--body);font-weight:800;font-size:.38em;color:var(--sky);letter-spacing:.04em;margin-top:4px}
-#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
-.overlay{position:fixed;inset:0;display:none;place-items:center;padding:16px;
+#fade{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;display:none;place-items:center;padding:16px;
   background:radial-gradient(120% 90% at 50% 10%,rgba(30,90,130,.55),rgba(5,14,22,.92))}
 .overlay.on{display:grid}
 .card{max-width:640px;width:100%;text-align:center}
@@ -60,7 +60,7 @@ canvas{display:block}
 .stat span:last-child{font-family:var(--display);font-weight:400;font-size:22px;color:var(--sun)}
 .stat.got span:last-child{color:#8ff7a7}
 .saved{margin-top:12px;font-size:13px;color:var(--dim);font-weight:700}
-#touch{position:fixed;inset:0;pointer-events:none;display:none}
+#touch{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;display:none}
 #touch.on{display:block}
 #stickZone{position:absolute;left:0;bottom:0;width:50%;height:60%;pointer-events:auto}
 #stick{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);display:none;transform:translate(-50%,-50%)}
@@ -71,7 +71,7 @@ canvas{display:block}
 #tSpin{right:122px;bottom:20px;width:70px;height:70px}
 #tRun{right:40px;bottom:136px;width:58px;height:58px;font-size:15px}
 #tRun.on{background:rgba(255,197,49,.5)}
-#mapUI{position:fixed;inset:0;pointer-events:none;display:none}
+#mapUI{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;display:none}
 #mapUI.on{display:block}
 .mapTop{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px}
 .mapTop .pill{padding:6px 14px}
@@ -133,7 +133,8 @@ canvas{display:block}
       <div class="k"><b>G</b> back to the island</div>
       <div class="k"><b>V</b> gem picture pieces</div>
       <div class="k"><b>Y</b> time trial relics</div>
-      <div class="k"><b>Pad</b> A jump · X spin · RT run</div>
+      <div class="k"><b>PS4</b> ✕ jump · □ spin · R2 run</div>
+      <div class="k"><b>PS4</b> △ relics · OPTIONS pause</div>
     </div>
     <button class="btn" id="startBtn">Start</button>
     <div class="saved" id="savedGems"></div>
@@ -141,7 +142,7 @@ canvas{display:block}
 </div>
 
 <div class="overlay" id="pause">
-  <div class="card"><h2>Paused</h2><p>WASD move · Shift run · Space jump · E spin · V gem picture · Y relics · M music</p><button class="btn" id="resumeBtn">Resume</button><button class="btn alt" id="restartBtn">Restart level</button><button class="btn alt" id="quitBtn">Island map</button></div>
+  <div class="card"><h2>Paused</h2><p>WASD move · Shift run · Space jump · E spin · V gem picture · Y relics · M music<br>PS4: ✕ resume · ○ island map · □ restart · △ relics</p><button class="btn" id="resumeBtn">Resume</button><button class="btn alt" id="restartBtn">Restart level</button><button class="btn alt" id="quitBtn">Island map</button></div>
 </div>
 
 <div class="overlay" id="results">
@@ -206,10 +207,11 @@ const damp = (a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 const lerpAngle = (a,b,t)=>{const d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t;};
 
 // ---------------------------------------------------------------- renderer
-const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+const CONSOLE = /PlayStation|PS4|PS5|Nintendo|Xbox/i.test(navigator.userAgent); // console browsers are slow: no smoothing, no shadows, plain resolution
+const renderer = new THREE.WebGLRenderer({antialias:!CONSOLE, powerPreference:'high-performance'});
+renderer.setPixelRatio(CONSOLE ? 1 : Math.min(devicePixelRatio, 1.75));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !CONSOLE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -2292,7 +2294,7 @@ STYLES.rainbow={cap:new THREE.MeshStandardMaterial({map:rainbowTex,roughness:.35
 // gem picture pieces (one per gem path in Prism Pass); press V to see them
 function togglePieces(){
   let el=document.getElementById('piecesUI');
-  if(!el){ el=document.createElement('div'); el.id='piecesUI'; el.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,6,20,.74);z-index:50;font-family:system-ui,sans-serif;color:#fff;text-align:center';
+  if(!el){ el=document.createElement('div'); el.id='piecesUI'; el.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;background:rgba(8,6,20,.74);z-index:50;font-family:system-ui,sans-serif;color:#fff;text-align:center';
     el.onclick=()=>el.style.display='none'; document.body.appendChild(el); }
   if(el.style.display==='flex'){ el.style.display='none'; return; }
   const got=new Set((saves[24]&&saves[24].pieces)||[]), cols=['orange','blue','green','red','yellow','purple'];
@@ -2768,7 +2770,7 @@ const keys={}; let jumpPressed=false, spinPressed=false;
 const touch={x:0,y:0,jump:false,run:false};
 addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
-  if(!e.repeat){ if(e.code==='Space') jumpPressed=true; if(e.code==='KeyE'||e.code==='KeyJ'||e.code==='KeyK') spinPressed=true;
+  if(!e.repeat){ if(e.code==='Space'||(e.code==='Enter'&&G.state==='play')) jumpPressed=true; if(e.code==='KeyE'||e.code==='KeyJ'||e.code==='KeyK') spinPressed=true;
     if(e.code==='KeyP'||e.code==='Escape') togglePause(); if(e.code==='KeyM') toggleMusic(); if(e.code==='KeyG') backToIsland(); if(e.code==='KeyV') togglePieces(); if(e.code==='KeyY') toggleRelicCard(); }
   keys[e.code]=true;
 });
@@ -2777,20 +2779,47 @@ addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
 renderer.domElement.addEventListener('mousedown',e=>{ if(e.button===0) spinPressed=true; });
 let padPrev=[];
 const input={x:0,y:0,run:false,jump:false,jumpPressed:false,spinPressed:false};
+// PS4 (DualShock 4) and other controllers. Browsers normally hand over the "standard" layout:
+// 0 ✕  1 ○  2 □  3 △  4 L1  5 R1  6 L2  7 R2  8 SHARE  9 OPTIONS  10 L3  11 R3  12-15 d-pad up/down/left/right  16 PS  17 touchpad
+// a DualShock that comes through raw (some Firefox and driver setups) is put into that layout first
+function padButtons(p){
+  const pr=i=>!!(p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.5));
+  if(p.mapping==='standard'||!/054c|sony|wireless controller|dualshock/i.test(p.id)) return p.buttons.map((q,i)=>pr(i));
+  const b=[pr(1),pr(2),pr(0),pr(3),pr(4),pr(5),pr(6),pr(7),pr(8),pr(9),pr(10),pr(11),false,false,false,false,pr(12),pr(13)];
+  for(const i of [12,13,14,15]) if(p.buttons.length>17&&pr(i+2)) b[i]=true; // some raw layouts list the d-pad as buttons 14-17
+  const hat=p.axes[9]; // others report the d-pad as one hat axis: -1 up, then clockwise in steps of 2/7, above 1 when let go
+  if(hat!==undefined&&hat>=-1.05&&hat<=1.05){ const k=Math.round((hat+1)*3.5)%8; b[12]=b[12]||k===7||k<=1; b[13]=b[13]||(k>=3&&k<=5); b[14]=b[14]||(k>=5&&k<=7); b[15]=b[15]||(k>=1&&k<=3); }
+  return b;
+}
+// controller buttons for the screens around the game: ✕ to pick, ○ to back out, △ relics, OPTIONS pause, touchpad or SHARE for the gem picture
+function padMenus(e){
+  const on=id=>document.getElementById(id).classList.contains('on'), pieces=document.getElementById('piecesUI');
+  if(on('relicUI')){ if(e(3)||e(1)||e(0)) toggleRelicCard(); return true; }
+  if(pieces&&pieces.style.display==='flex'){ if(e(17)||e(8)||e(1)||e(0)) togglePieces(); return true; }
+  if(G.state==='title'){ if(e(0)||e(9)) enterMap(); return true; }
+  if(on('ending')){ if(e(0)) document.getElementById('endBtn').click(); return true; }
+  if(on('results')){ if(e(0)) document.getElementById('replayBtn').click(); else if(e(1)||e(3)) document.getElementById('mapBtn').click(); return true; }
+  if(G.state==='paused'){ if(e(9)||e(0)) togglePause(); else if(e(1)) document.getElementById('quitBtn').click(); else if(e(2)) document.getElementById('restartBtn').click(); else if(e(3)) toggleRelicCard(); return true; }
+  if(e(9)){ togglePause(); return true; }
+  if(e(3)&&(G.state==='play'||G.state==='map')){ toggleRelicCard(); return true; }
+  if(e(17)||e(8)){ togglePieces(); return true; }
+  return false;
+}
+addEventListener('gamepadconnected',ev=>toast('CONTROLLER CONNECTED',/054c|sony|wireless controller|dualshock/i.test(ev.gamepad.id)?'PS4 controller ready':'ready to play',1800));
 function readInput(){
   let x=0,y=0;
   if(keys.KeyA||keys.ArrowLeft) x-=1; if(keys.KeyD||keys.ArrowRight) x+=1;
   if(keys.KeyW||keys.ArrowUp) y+=1; if(keys.KeyS||keys.ArrowDown) y-=1;
-  let run=!!(keys.ShiftLeft||keys.ShiftRight), jump=!!keys.Space;
+  let run=!!(keys.ShiftLeft||keys.ShiftRight), jump=!!keys.Space||(G.state==='play'&&!!keys.Enter); // some console browsers send ✕ as Enter
   const pads=navigator.getGamepads?navigator.getGamepads():[];
   for(const p of pads){ if(!p) continue;
     const ax=p.axes[0]||0, ay=p.axes[1]||0; if(Math.hypot(ax,ay)>.2){ x+=ax; y-=ay; }
-    const b=i=>p.buttons[i]&&p.buttons[i].pressed;
+    const pb=padButtons(p), b=i=>!!pb[i], e=i=>!!pb[i]&&!padPrev[i];
     if(b(14)) x-=1; if(b(15)) x+=1; if(b(12)) y+=1; if(b(13)) y-=1;
-    if(b(0)){ jump=true; if(!padPrev[0]) jumpPressed=true; } if((b(2)||b(1))&&!(padPrev[2]||padPrev[1])) spinPressed=true;
+    if(!padMenus(e)){ // menus and overlays use the buttons first; otherwise they play
+      if(b(0)){ jump=true; if(e(0)) jumpPressed=true; } if(e(2)||e(1)) spinPressed=true; }
     if(b(7)||b(5)||b(6)) run=true;
-    if(b(9)&&!padPrev[9]) togglePause();
-    padPrev=p.buttons.map(q=>q.pressed); break;
+    padPrev=pb; break;
   }
   if(touch.x||touch.y){ x+=touch.x; y+=touch.y; if(Math.hypot(touch.x,touch.y)>.85) run=true; }
   if(touch.jump) jump=true; if(touch.run) run=true;
@@ -3560,7 +3589,7 @@ function setMapCard(){
   $('mcGems').innerHTML=L.boss?'boss level':((L.noClear?'':gemSVG('clear',gs.clear))+(L.color?gemSVG(L.color,gs.color):'')+(rl?relicSVG(rl,24):''));
   const h=$('mcHint');
   if(!open){ h.className='mcHint dim'; h.textContent='Locked: finish the level before this one'; }
-  else if(L.playable){ h.className='mcHint'; h.innerHTML='<b>Space</b> or <b>Enter</b> to play · <b>A</b>/<b>D</b> to walk'+(L.boss?'':' · <b>Y</b> time trial'); }
+  else if(L.playable){ h.className='mcHint'; h.innerHTML='<b>Space</b> or <b>✕</b> to play · <b>A</b>/<b>D</b> to walk'+(L.boss?'':' · <b>Y</b> or <b>△</b> time trial'); }
   else { h.className='mcHint dim'; h.textContent='Coming soon: this level is not built yet'; }
 }
 function enterMap(){
